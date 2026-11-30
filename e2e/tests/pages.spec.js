@@ -43,6 +43,8 @@ test('supervisor can open every operational page', async ({ page }, info) => {
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       await page.waitForLoadState('networkidle');
       const { overflow, culprits } = await page.evaluate(() => {
+        // RTL: scrollLeft 0 shows the right-hand (start) edge, so anything overflowing ends up at left < 0
+        window.scrollTo(0, window.scrollY);
         const vw = document.documentElement.clientWidth;
         const describe = (el) => {
           const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 6).join('.') : '';
