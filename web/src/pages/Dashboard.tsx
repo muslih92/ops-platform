@@ -59,7 +59,7 @@ export default function Dashboard() {
           <RotationPanel site={site || null} personal={personal} />
 
           {!personal && (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <Card title="تغطية المواقع والورديات اليوم" actions={<Link to="/shifts" className="text-sm text-accent hover:underline">التفاصيل</Link>} bodyClass="p-0">
                 {d.coverage.length === 0 ? <EmptyState title="لا توجد ورديات تعمل اليوم ضمن المواقع المصرح بها" /> : (
                   <div className="max-h-[360px] overflow-y-auto">
@@ -100,7 +100,7 @@ export default function Dashboard() {
           )}
 
           {!personal && (
-            <div className="grid gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
               <Card title="توزيع الموظفين حسب الموقع">
                 {d.by_site.length ? <HBarChart data={d.by_site} categoryKey="name" series={[{ key: 'count', name: 'عدد الموظفين', color: SERIES[0] }]} /> : <EmptyState title="لا يوجد موظفون" />}
               </Card>
@@ -114,7 +114,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <Card title="التدريب والتطوير" actions={<Link to="/development" className="text-sm text-accent hover:underline">عرض</Link>}>
               <div className="mb-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-md bg-surface-2 p-2"><div className="num text-xl font-bold">{d.training.plans_active}</div><div className="text-xs text-muted">خطط جارية</div></div>
@@ -199,7 +199,7 @@ function RotationPanel({ site, personal }: { site: string | null; personal: bool
   };
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card title="المناوبات اليوم" actions={<Link to="/rotation" className="text-sm text-accent hover:underline">الجدول</Link>}>
           <div className="grid grid-cols-2 gap-2">{shiftCard('D')}{shiftCard('N')}</div>
           <div className="mt-3 grid grid-cols-8 gap-1 text-center text-xs">
@@ -230,7 +230,7 @@ function RotationPanel({ site, personal }: { site: string | null; personal: bool
       </div>
       <Card title={personal ? 'رصيد إجازتي السنوية' : 'أرصدة الإجازة السنوية وحد الترحيل (10 أيام)'} actions={<Link to="/leaves?tab=balances" className="text-sm text-accent hover:underline">التفاصيل</Link>}>
         {r.leave.above_cap > 0 && r.year_end_alert && <Alert tone="danger" className="mb-3" title="اقتربت نهاية السنة">{personal ? 'رصيدك يتجاوز 10 أيام، وما زاد لن يُرحَّل. خطط لإجازتك.' : `${r.leave.above_cap} موظف رصيدهم أكثر من 10 أيام، والزائد لن يُرحَّل.`}</Alert>}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="grid grid-cols-2 gap-2 md:col-span-1">
             <StatCard label="فوق حد الترحيل" value={r.leave.above_cap} icon={<Wallet className="h-5 w-5" />} tone={r.leave.above_cap ? 'danger' : 'success'} onClick={() => nav('/leaves?tab=balances')} />
             <StatCard label="أيام لن تُرحَّل" value={Number(r.leave.above_cap_days)} tone={r.leave.above_cap_days ? 'warning' : 'neutral'} hint={`أرصدة مُدخلة: ${r.leave.entered} من ${r.leave.employees}`} />

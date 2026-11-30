@@ -1,8 +1,9 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
-// Categorical slots (fixed order) and an ordinal one-hue ramp, from the validated reference palette.
-export const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
-export const ORDINAL_BLUE = ['#86b6ef', '#5598e7', '#2a78d6', '#184f95'];
+// Categorical slots (fixed order) and an ordinal one-hue ramp. Values live in index.css
+// (--chart-*, --chart-ord-*) so they switch with the light/dark theme.
+export const SERIES = [1, 2, 3, 4].map((i) => `var(--chart-${i})`);
+export const ORDINAL_BLUE = [1, 2, 3, 4].map((i) => `var(--chart-ord-${i})`);
 
 const axisTick = { fill: 'hsl(var(--muted))', fontSize: 12 } as any;
 const tooltipStyle = {
