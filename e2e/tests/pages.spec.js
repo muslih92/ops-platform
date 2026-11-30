@@ -42,8 +42,28 @@ test('supervisor can open every operational page', async ({ page }, info) => {
       await expect(page.getByText('الصفحة غير موجودة')).toHaveCount(0);
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       await page.waitForLoadState('networkidle');
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(1);
+      const { overflow, culprits } = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const describe = (el) => {
+          const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 6).join('.') : '';
+          return `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''} [${(el.textContent || '').trim().slice(0, 30)}]`;
+        };
+        // innermost elements that stick out of the viewport on either side (RTL overflows to the left)
+        const out = [...document.querySelectorAll('body *')].filter((el) => {
+          const r = el.getBoundingClientRect();
+          if (!r.width || (r.left >= -1 && r.right <= vw + 1)) return false;
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            const o = getComputedStyle(p).overflowX;
+            if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip') return false;
+          }
+          return ![...el.children].some((c) => { const cr = c.getBoundingClientRect(); return cr.width && (cr.left < -1 || cr.right > vw + 1); });
+        });
+        return {
+          overflow: document.documentElement.scrollWidth - vw,
+          culprits: out.slice(0, 5).map((el) => { const r = el.getBoundingClientRect(); return `${describe(el)} left=${Math.round(r.left)} right=${Math.round(r.right)}`; }),
+        };
+      });
+      expect(overflow, `${path} scrolls sideways by ${overflow}px. Sticking out:\n${culprits.join('\n')}`).toBeLessThanOrEqual(1);
       await info.attach(`${info.project.name}${path === '/' ? '/dashboard' : path}.png`, {
         body: await page.screenshot({ fullPage: true }),
         contentType: 'image/png',
