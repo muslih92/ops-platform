@@ -60,9 +60,18 @@ test('supervisor can open every operational page', async ({ page }, info) => {
           }
           return ![...el.children].some((c) => { const cr = c.getBoundingClientRect(); return cr.width && (cr.left < -1 || cr.right > vw + 1); });
         });
+        // containers whose content is wider than themselves and that let it spill (overflow: visible), deepest first
+        const spill = [...document.querySelectorAll('body *')].filter((el) =>
+          el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && getComputedStyle(el).overflowX === 'visible').reverse();
+        const box = (el) => { const r = el.getBoundingClientRect(); return `${describe(el)} left=${Math.round(r.left)} right=${Math.round(r.right)} w=${Math.round(r.width)}`; };
+        const main = document.getElementById('main');
         return {
           overflow: document.documentElement.scrollWidth - vw,
-          culprits: out.slice(0, 5).map((el) => { const r = el.getBoundingClientRect(); return `${describe(el)} left=${Math.round(r.left)} right=${Math.round(r.right)}`; }),
+          culprits: [
+            `viewport=${vw} body=${document.body.scrollWidth} main=${main ? box(main) : '-'}`,
+            ...spill.slice(0, 6).map((el) => `spills: ${box(el)} content=${el.scrollWidth}`),
+            ...out.slice(0, 3).map((el) => `outside: ${box(el)}`),
+          ],
         };
       });
       expect(overflow, `${path} scrolls sideways by ${overflow}px. Sticking out:\n${culprits.join('\n')}`).toBeLessThanOrEqual(1);
