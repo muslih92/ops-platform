@@ -82,6 +82,7 @@ function ScheduleTab() {
   const days = Array.from({ length: 28 }, (_, i) => addDays(start, i));
   const byKey = useMemo(() => new Map((cal.data ?? []).map((r) => [r.group_id + '|' + r.day, r])), [cal.data]);
   const gs = groups.data?.rows ?? [];
+  const today = todayISO();
   return (
     <div className="space-y-3">
       <div className="card no-print flex flex-wrap items-end gap-3 p-3">
@@ -99,9 +100,20 @@ function ScheduleTab() {
           <table className="w-full min-w-[1100px] text-xs">
             <thead className="bg-surface-2"><tr>
               <th className="th sticky start-0 bg-surface-2">المجموعة</th>
-              {days.map((d) => (
-                <th key={d} className={cx('th cursor-pointer text-center', d === day && 'bg-accent/10', d === todayISO() && 'underline')} onClick={() => setDay(d)} title="اضغط لعرض المناوبين">{fmtWeekday(d)}</th>
-              ))}
+              {days.map((d) => {
+                const isToday = d === today;
+                return (
+                  <th key={d} scope="col" className={cx('th p-1 text-center', d === day && 'bg-accent/10')}>
+                    <button type="button" onClick={() => setDay(d)} aria-pressed={d === day}
+                      aria-label={`${fmtWeekday(d)}${isToday ? '، اليوم' : ''}، عرض المناوبين`} title="عرض المناوبين في هذا اليوم"
+                      className={cx('inline-flex min-h-[36px] w-full flex-col items-center justify-center rounded-md px-1 font-semibold text-fg hover:bg-surface',
+                        d === day && 'text-accent')}>
+                      <span>{fmtWeekday(d)}</span>
+                      {isToday && <span className="mt-0.5 rounded-full bg-accent px-1.5 text-[11px] font-medium leading-4 text-accent-fg">اليوم</span>}
+                    </button>
+                  </th>
+                );
+              })}
             </tr></thead>
             <tbody>
               {gs.map((g: any) => (
