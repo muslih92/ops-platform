@@ -58,7 +58,7 @@ export default function TaskDetail() {
       </div>
       {t.status === 'waiting_other_party' && <Alert tone="warning" title="بانتظار جهة أخرى" className="mb-4">{t.blocked_reason} — هذا التأخير موثق ولا يُحتسب على الموظف.</Alert>}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card title="التفاصيل">
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">

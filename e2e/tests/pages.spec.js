@@ -14,6 +14,7 @@ const PAGES = [
   ['/skills', null],
   ['/development', null],
   ['/notifications', null],
+  ['/me', null],
 ];
 
 async function login(page, email) {

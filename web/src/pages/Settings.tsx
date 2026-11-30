@@ -29,7 +29,7 @@ function General() {
   if (q.isLoading) return <Spinner />;
   const set = (k: string) => (e: any) => setV({ ...v, [k]: e.target.value });
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card title="هوية المنصة والجهة" className="lg:col-span-2">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="اسم المنصة" required>{(id) => <Input id={id} value={v.platform_name || ''} onChange={set('platform_name')} />}</Field>
@@ -73,7 +73,7 @@ function Integrations() {
   return (
     <div className="space-y-4">
       <Alert tone="warning" title="عرض صادق لحالة التكاملات">لا تُخزَّن أي مفاتيح أو كلمات مرور في الواجهة أو قاعدة البيانات؛ تُضبط كمتغيرات بيئة على الخادم فقط. زر الاختبار يتحقق من إمكانية الوصول ولا يُفعّل أي مزامنة. لا يوجد أي أمر تحكم تشغيلي في المنصة.</Alert>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {(q.data?.rows ?? []).map((c: any) => {
           const e = env.data?.[c.kind];
           return (

@@ -59,7 +59,7 @@ function InfoTab({ e, canEdit }: { e: any; canEdit: boolean }) {
   const save = useAction(async (v: any) => api.update('employees', e.id, await employeePayload(v)), { success: 'تم حفظ بيانات الموظف' });
   const savePriv = useAction((v: any) => (p ? api.update('employee_private', e.id, v) : api.create('employee_private', { ...v, employee_id: e.id })), { success: 'تم حفظ بيانات الاتصال' });
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card title="البيانات الوظيفية" className="lg:col-span-2" actions={canEdit && <Button size="sm" variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEdit(true)}>تعديل</Button>}>
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           <KV label="الرقم الوظيفي"><span className="num">{e.employee_number}</span></KV>
@@ -181,7 +181,7 @@ function StrengthsTab({ e, isSelf, canEdit }: { e: any; isSelf: boolean; canEdit
     </div>
   );
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card title="نقاط القوة والاهتمامات">
         <div className="space-y-4">
           {field('strengths', 'نقاط القوة والمهارات الإضافية')}
@@ -239,7 +239,7 @@ function DevTab({ id }: { id: string }) {
   const plans = useList('development_plans', { filters: { employee_id: id }, pageSize: 50 });
   const enr = useList('training_enrollments', { filters: { employee_id: id }, pageSize: 50 });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card title="خطط التطوير الفردية" actions={<Link to={`/development?employee=${id}`} className="text-sm text-accent hover:underline">إدارة الخطط</Link>} bodyClass="p-0">
         {(plans.data?.rows ?? []).length === 0 ? <EmptyState title="لا توجد خطط تطوير" /> : (
           <ul className="divide-y divide-border">{plans.data!.rows.map((p: any) => (

@@ -51,7 +51,7 @@ export default function HandoverDetail() {
       <div className="mb-4 flex flex-wrap gap-2"><HandoverStatus v={r.status} /><DemoBadge show={r.is_demo} />{r.archived_at && <Badge tone="warning">مؤرشف</Badge>}</div>
       {r.status === 'submitted' && isIn && <Alert tone="info" className="mb-4" title="هذا التسليم بانتظار استلامك">راجع الملاحظات والبنود ثم أكد الاستلام.</Alert>}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card title="بيانات التسليم">
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">

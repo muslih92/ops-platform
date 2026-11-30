@@ -96,7 +96,7 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title="التقارير" icon={<BarChart3 className="h-6 w-6" />} description="تقارير قابلة للتصفية والطباعة والتصدير إلى Excel وCSV وPDF (عبر الطباعة)، مع تاريخ الإعداد والفلاتر ومعد التقرير." />
-      <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
         <Card className="no-print h-fit" bodyClass="p-2">
           <ul>{reports.map((r) => (
             <li key={r.key}><button onClick={() => { setKey(r.key); setF({}); setApplied({}); }} className={`w-full rounded-md px-3 py-2 text-start text-sm ${r.key === key ? 'bg-primary text-primary-fg' : 'hover:bg-surface-2'}`}>{r.title}</button></li>
