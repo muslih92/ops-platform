@@ -4,3 +4,6 @@ web/dist/
 .env
 uploads/
 *.log
+e2e/playwright-report/
+e2e/test-results/
+.ci-uploads/

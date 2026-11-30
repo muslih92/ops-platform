@@ -1,0 +1,12 @@
+{
+  "name": "ops-platform-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests (Playwright) run by CI against a server loaded with demo data.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1"
+  }
+}
