@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: './tests',
   timeout: 30_000,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
+  // 'github' turns each failure into an annotation on the PR, readable without opening the logs.
+  reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }], ...(process.env.CI ? [['github']] : [])],
   outputDir: 'test-results',
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:3000',
