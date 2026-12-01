@@ -48,6 +48,16 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
+  # رابط HTTPS عبر Cloudflare Tunnel (لا يستخدم المنفذين 80/443). عيّن TUNNEL_TOKEN من لوحة Cloudflare
+  # ووجّه الـ Public Hostname إلى http://app:3000
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+    restart: unless-stopped
 volumes:
   pgdata:
   uploads:
