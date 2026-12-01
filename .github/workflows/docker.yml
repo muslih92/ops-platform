@@ -62,6 +62,12 @@ jobs:
           npm run demo-users
           node server/scripts/create-admin.js "$ADMIN_EMAIL" "مدير الفحص"
 
+      - name: Rotation anchor (2026-11-30 → B day, D night)
+        run: |
+          got=$(psql "$DATABASE_URL" -Atc "select string_agg(code || '=' || app.group_base(id, date '2026-11-30'), ',' order by code) from shift_groups")
+          echo "$got"
+          test "$got" = "A=O,B=D,C=O,D=N"
+
       - name: Start server
         run: |
           mkdir -p "$UPLOAD_DIR"
