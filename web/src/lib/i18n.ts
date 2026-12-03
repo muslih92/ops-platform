@@ -32,6 +32,14 @@ const ar = {
     overtime_cause: { coverage: 'تغطية زميل', breakdown: 'عطل', pipe_burst: 'انكسار خط', emergency: 'طارئ تشغيلي', planned_work: 'أعمال مجدولة', other: 'أخرى' },
     shift_kind: { D: 'نهاري', N: 'ليلي', O: 'راحة' },
     annual_leave_days: { 30: '30 يومًا', 33: '33 يومًا' } as Record<number, string>,
+    kb_kind: { system: 'نظام', equipment: 'معدة', task: 'مهمة تشغيلية', safety: 'سلامة', other: 'أخرى' },
+    question_type: { mcq: 'اختيار من متعدد', true_false: 'صح أو خطأ', open: 'سؤال مفتوح' },
+    question_difficulty: { 1: 'سهل', 2: 'متوسط', 3: 'متقدم' } as Record<number, string>,
+    emergency_kind: { fire: 'حريق', emergency_shutdown: 'توقف طارئ', power_failure: 'انقطاع كهرباء', leak: 'تسرب', injury: 'إصابة', other: 'أخرى' },
+    emergency_phase: { immediate: 'إجراء فوري', control: 'احتواء وسيطرة', recovery: 'استعادة التشغيل', report: 'إبلاغ وتوثيق' },
+    exercise_kind: { tabletop: 'تمرين مكتبي', field: 'تمرين ميداني', mental: 'تشغيل ذهني جماعي' },
+    exercise_status: { planned: 'مخطط', done: 'منفذ', cancelled: 'ملغي' },
+    exercise_result: { excellent: 'ممتاز', good: 'جيد', needs_improvement: 'يحتاج تحسين', fail: 'غير مقبول' },
     audit_action: { insert: 'إضافة', update: 'تعديل', delete: 'حذف', archive: 'أرشفة', restore: 'استعادة', coverage_override: 'تجاوز تحذير التغطية' },
   },
   tables: {
@@ -44,6 +52,8 @@ const ar = {
     review_criteria: 'معايير التقييم', rating_levels: 'مستويات التقييم', performance_reviews: 'تقييمات الأداء', performance_review_scores: 'درجات التقييم',
     shift_groups: 'مجموعات المناوبة', shift_swaps: 'تبديل الورديات', group_transfers: 'نقل الموظفين بين المجموعات',
     coverage_requests: 'طلبات التغطية', overtime_entries: 'العمل الإضافي', leave_balances: 'أرصدة الإجازة السنوية',
+    kb_topics: 'مكتبة المعرفة', quiz_questions: 'بنك الأسئلة', drill_scenarios: 'سيناريوهات التشغيل الذهني', drill_steps: 'خطوات التشغيل الذهني',
+    emergency_plans: 'خطط الطوارئ', emergency_steps: 'خطوات خطط الطوارئ', emergency_exercises: 'تمارين الطوارئ',
     integration_configs: 'إعدادات التكامل', integration_records: 'سجلات التكامل', system_settings: 'إعدادات النظام',
   } as Record<string, string>,
 };

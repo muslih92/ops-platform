@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpenCheck, Building2, CalendarClock, CalendarDays, ClipboardCheck, ClipboardList, FileBarChart, GaugeCircle, GraduationCap,
+  Bell, BookOpenCheck, BrainCircuit, Building2, CalendarClock, CalendarDays, ClipboardCheck, ClipboardList, FileBarChart, GaugeCircle, GraduationCap,
   History, Lightbulb, Repeat, Settings, ShieldCheck, Star, UserCircle2, Users,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -30,6 +30,7 @@ export const NAV: NavGroup[] = [
   ] },
   { label: 'التمكين', items: [
     { to: '/skills', label: 'مصفوفة المهارات', icon: <BookOpenCheck className={ic} />, allow: operational },
+    { to: '/training', label: 'التدريب الذكي والطوارئ', icon: <BrainCircuit className={ic} />, allow: operational },
     { to: '/development', label: 'خطط التطوير والتدريب', icon: <GraduationCap className={ic} />, allow: operational },
     { to: '/initiatives', label: 'المبادرات والتحسينات', icon: <Lightbulb className={ic} />, allow: operational },
     { to: '/performance', label: 'تقييم الأداء', icon: <Star className={ic} />, allow: (a) => a.can('reviews.manage') || !!a.me?.employee || a.hasRole('operations_manager', 'system_admin') },

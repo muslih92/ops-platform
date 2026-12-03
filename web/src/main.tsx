@@ -23,6 +23,7 @@ const HandoverDetail = lazy(() => import('./pages/HandoverDetail'));
 const Leaves = lazy(() => import('./pages/Leaves'));
 const Skills = lazy(() => import('./pages/Skills'));
 const Development = lazy(() => import('./pages/Development'));
+const Training = lazy(() => import('./pages/Training'));
 const Initiatives = lazy(() => import('./pages/Initiatives'));
 const Performance = lazy(() => import('./pages/Performance'));
 const Reports = lazy(() => import('./pages/Reports'));
@@ -70,6 +71,7 @@ function Root() {
           <Route path="handover/:id" element={<Guard allow={operational}><HandoverDetail /></Guard>} />
           <Route path="leaves" element={<Guard allow={operational}><Leaves /></Guard>} />
           <Route path="skills" element={<Guard allow={operational}><Skills /></Guard>} />
+          <Route path="training" element={<Guard allow={operational}><Training /></Guard>} />
           <Route path="development" element={<Guard allow={operational}><Development /></Guard>} />
           <Route path="initiatives" element={<Guard allow={operational}><Initiatives /></Guard>} />
           <Route path="performance" element={<Guard allow={(a) => a.can('reviews.manage') || !!a.me?.employee || a.hasRole('operations_manager', 'system_admin')}><Performance /></Guard>} />

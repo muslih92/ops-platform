@@ -97,7 +97,7 @@ export const resources = {
     table: 'development_plans', view: 'v_development_plans',
     write: ['employee_id', 'goal', 'target_skill_id', 'method', 'mentor_employee_id', 'course_id', 'start_date', 'end_date', 'status', 'progress',
       'practical_result', 'level_before', 'level_after', 'supervisor_comment'],
-    search: ['employee_name', 'goal', 'target_skill_name'], filters: ['employee_id', 'status', 'site_id', 'method', 'target_skill_id', 'is_late', 'mentor_employee_id'],
+    search: ['employee_name', 'goal', 'target_skill_name'], filters: ['employee_id', 'status', 'site_id', 'method', 'target_skill_id', 'is_late', 'mentor_employee_id', 'is_auto'],
     sort: ['end_date', 'start_date', 'employee_name', 'progress', 'status'], defaultSort: 'end_date', archivable: true,
   },
   ideas: {
@@ -130,6 +130,49 @@ export const resources = {
   },
   audit_logs: { view: 'v_audit_logs', readOnly: true, search: ['table_name', 'record_id', 'actor_name', 'action', 'reason'], filters: ['table_name', 'action', 'actor_id', 'record_id', 'created_at'], sort: ['created_at'], defaultSort: '-created_at' },
   system_settings: { table: 'system_settings', key: 'key', write: ['key', 'value'], sort: ['key'], defaultSort: 'key' },
+  // ---- smart training: knowledge library, question bank, mental simulation, emergency plans
+  kb_topics: {
+    table: 'kb_topics', view: 'v_kb_topics', write: ['kind', 'name', 'code', 'parent_id', 'site_id', 'quantity', 'description', 'key_points', 'skill_ids', 'sort_order'],
+    search: ['name', 'code', 'description', 'parent_name'], filters: ['kind', 'parent_id', 'site_id', 'id'], sort: ['name', 'kind', 'sort_order', 'code', 'question_count'], defaultSort: 'name', archivable: true,
+  },
+  quiz_questions: {
+    table: 'quiz_questions', view: 'v_quiz_questions',
+    write: ['topic_id', 'skill_id', 'emergency_plan_id', 'qtype', 'prompt', 'choices', 'correct', 'model_answer', 'explanation', 'difficulty', 'active'],
+    search: ['prompt', 'topic_name', 'skill_name', 'explanation'], filters: ['topic_id', 'skill_id', 'qtype', 'difficulty', 'active', 'emergency_plan_id'],
+    sort: ['created_at', 'topic_name', 'difficulty', 'attempts', 'accuracy'], defaultSort: '-created_at', archivable: true,
+  },
+  drill_scenarios: {
+    table: 'drill_scenarios', view: 'v_drill_scenarios', write: ['title', 'situation', 'topic_id', 'emergency_plan_id', 'skill_id', 'difficulty', 'est_minutes', 'active'],
+    search: ['title', 'situation', 'topic_name', 'plan_title'], filters: ['topic_id', 'emergency_plan_id', 'active', 'difficulty', 'id'],
+    sort: ['title', 'created_at', 'difficulty', 'runs_count'], defaultSort: 'title', archivable: true,
+  },
+  drill_steps: {
+    table: 'drill_steps', write: ['scenario_id', 'step_no', 'situation', 'prompt', 'choices', 'correct', 'explanation', 'critical'],
+    filters: ['scenario_id'], sort: ['step_no'], defaultSort: 'step_no', archivable: true,
+  },
+  drill_runs: {
+    view: 'v_drill_runs', readOnly: true, search: ['employee_name', 'scenario_title'], filters: ['employee_id', 'scenario_id', 'site_id'],
+    sort: ['started_at', 'finished_at', 'employee_name', 'score'], defaultSort: '-started_at',
+  },
+  emergency_plans: {
+    table: 'emergency_plans', view: 'v_emergency_plans',
+    write: ['title', 'kind', 'site_id', 'topic_id', 'purpose', 'triggers', 'contacts', 'assembly_point', 'safety_equipment', 'review_every_months', 'last_reviewed_at', 'active'],
+    search: ['title', 'triggers', 'site_name'], filters: ['kind', 'site_id', 'active', 'id', 'review_due', 'my_ack'], sort: ['title', 'kind', 'published_at', 'version', 'ack_count'], defaultSort: 'title', archivable: true,
+  },
+  emergency_steps: {
+    table: 'emergency_steps', view: 'v_emergency_steps', write: ['plan_id', 'step_no', 'phase', 'action', 'role', 'time_hint', 'critical', 'notes'],
+    filters: ['plan_id', 'phase'], sort: ['step_no'], defaultSort: 'step_no', archivable: true,
+  },
+  plan_acknowledgements: {
+    view: 'v_plan_acknowledgements', readOnly: true, search: ['employee_name', 'employee_number'], filters: ['plan_id', 'employee_id', 'is_current', 'site_id'],
+    sort: ['acknowledged_at', 'employee_name'], defaultSort: '-acknowledged_at',
+  },
+  emergency_exercises: {
+    table: 'emergency_exercises', view: 'v_emergency_exercises',
+    write: ['plan_id', 'group_id', 'site_id', 'kind', 'planned_date', 'done_date', 'status', 'participant_ids', 'duration_minutes', 'response_minutes', 'result', 'observations', 'corrective_actions'],
+    search: ['plan_title', 'site_name', 'observations'], filters: ['plan_id', 'group_id', 'site_id', 'status', 'kind', 'is_late', 'result'],
+    sort: ['planned_date', 'done_date', 'status', 'group_code'], defaultSort: '-planned_date', archivable: true,
+  },
   // ---- 12h rotation (groups A/B/C/D), swaps, coverage, transfers, overtime, leave balances
   shift_groups: {
     table: 'shift_groups', view: 'v_shift_groups', write: ['code', 'name', 'color', 'cycle_start_date', 'notes'],
