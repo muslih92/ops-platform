@@ -53,6 +53,16 @@ const RPC = {
   close_leave_year: { args: ['year:int'], returns: 'scalar' },
   resolve_employee_refs: { args: ['refs:jsonb'], returns: 'scalar' },
   rotation_dashboard: { args: ['site_id:uuid'], returns: 'scalar' },
+  practice_set: { args: ['mode:text', 'topic_id:uuid', 'count:int'], returns: 'scalar' },
+  quiz_answer: { args: ['question_id:uuid', 'chosen:int[]', 'open_answer:text', 'self_grade:text', 'source:text'], returns: 'scalar' },
+  drill_start: { args: ['scenario_id:uuid'], returns: 'scalar' },
+  drill_answer: { args: ['run_id:uuid', 'step_no:int', 'choice:int'], returns: 'scalar' },
+  plan_acknowledge: { args: ['plan_id:uuid'], returns: 'scalar' },
+  plan_publish: { args: ['plan_id:uuid', 'note:text'], returns: 'scalar' },
+  training_summary: { args: ['employee_id:uuid'], returns: 'scalar' },
+  training_overview: { args: ['site_id:uuid', 'group_id:uuid'], returns: 'rows' },
+  refresh_auto_plans: { args: ['employee_id:uuid'], returns: 'scalar' },
+  knowledge_import: { args: ['data:jsonb'], returns: 'scalar' },
 };
 
 api.post('/rpc/:fn', async (req, res, next) => {

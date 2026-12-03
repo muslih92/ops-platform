@@ -17,6 +17,8 @@ export function startJobs() {
     await run('reminders', 'select app.generate_reminders()');
     await run('group transfers applied', 'select app.apply_group_transfers()');
     await run('leave balance alerts', 'select app.leave_balance_alerts()');
+    await run('auto development plans', 'select app.refresh_auto_plans()');
+    await run('training reminders', 'select app.training_reminders()');
     await pool.query('delete from sessions where expires_at < now()').catch(() => {});
   };
   setTimeout(tick, 5000);
