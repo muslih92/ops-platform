@@ -78,6 +78,9 @@ html, body { background: hsl(var(--bg)); color: hsl(var(--fg)); }
 body { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 *:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 6px; }
 input, select, textarea, button { font: inherit; }
+/* Native dropdown lists: keep the app font, size and colours for the options and the chosen value. */
+select option, select optgroup { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 1rem; font-weight: 400; color: hsl(var(--fg)); background-color: hsl(var(--surface)); }
+select.input { text-overflow: ellipsis; }
 .num { font-variant-numeric: tabular-nums; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
 

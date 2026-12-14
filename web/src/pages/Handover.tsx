@@ -24,7 +24,15 @@ export function NewHandoverModal({ open, onClose }: { open: boolean; onClose: ()
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const siteId = v.site_id ?? me.employee?.primary_site_id ?? '';
-  const shifts = useOptions('shifts', { label: (r) => `${r.name} (${String(r.start_time).slice(0, 5)}–${String(r.end_time).slice(0, 5)})`, filters: siteId ? { site_id: siteId } : undefined, enabled: !!siteId });
+  // Shifts are either tied to a site or general (site_id null, e.g. created from the employee form):
+  // load them all and keep the general ones plus the selected site's. Times are joined with
+  // Arabic words ("من … إلى") because a native <select> reorders "06:00–18:00" in RTL text.
+  const allShifts = useOptions('shifts', { sort: 'start_time' });
+  const shiftOptions = allShifts.rows
+    .filter((r: any) => !r.site_id || r.site_id === siteId)
+    .map((r: any) => ({ value: String(r.id), label: `${r.name} (من ${String(r.start_time).slice(0, 5)} إلى ${String(r.end_time).slice(0, 5)})` }));
+  // Default to the employee's own shift only when it is one of the listed options.
+  const myShift = shiftOptions.some((o) => o.value === me.employee?.shift_id) ? String(me.employee?.shift_id) : '';
   const lines = useOptions('lines', { filters: siteId ? { site_id: siteId } : undefined, enabled: !!siteId });
   const emps = useEmployeesDir();
   const val = (k: string, d = '') => v[k] ?? d;
@@ -40,7 +48,7 @@ export function NewHandoverModal({ open, onClose }: { open: boolean; onClose: ()
     setBusy(true);
     try {
       const r = await api.create<any>('handover_reports', {
-        site_id: siteId, shift_id: val('shift_id', me.employee?.shift_id || '') || null, line_id: val('line_id') || null,
+        site_id: siteId, shift_id: val('shift_id', myShift) || null, line_id: val('line_id') || null,
         handover_at: fromLocalInput(val('handover_at', toLocalInput(new Date().toISOString()))),
         outgoing_employee_id: val('outgoing_employee_id', me.employee?.id || '') || null, incoming_employee_id: val('incoming_employee_id') || null,
         systems_status: val('systems_status') || null, general_notes: val('general_notes') || null, next_shift_instructions: val('next_shift_instructions') || null,
@@ -64,7 +72,7 @@ export function NewHandoverModal({ open, onClose }: { open: boolean; onClose: ()
       {err && <Alert tone="danger" className="mb-3">{err}</Alert>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="الموقع" required>{(id) => <Select id={id} value={siteId} onChange={(e) => { set('site_id', e.target.value); set('shift_id', ''); set('line_id', ''); }} options={sites.options} placeholder="اختر" />}</Field>
-        <Field label="الوردية">{(id) => <Select id={id} value={val('shift_id', me.employee?.shift_id || '')} onChange={(e) => set('shift_id', e.target.value)} options={shifts.options} placeholder="اختر" />}</Field>
+        <Field label="الوردية">{(id) => <Select id={id} value={val('shift_id', myShift)} onChange={(e) => set('shift_id', e.target.value)} options={shiftOptions} placeholder={allShifts.isLoading ? 'جارٍ التحميل…' : shiftOptions.length ? 'اختر' : 'لا توجد ورديات معرّفة'} />}</Field>
         <Field label="الخط">{(id) => <Select id={id} value={val('line_id')} onChange={(e) => set('line_id', e.target.value)} options={lines.options} placeholder="—" />}</Field>
         <Field label="وقت التسليم" required>{(id) => <Input id={id} type="datetime-local" value={val('handover_at', toLocalInput(new Date().toISOString()))} onChange={(e) => set('handover_at', e.target.value)} />}</Field>
         <Field label="الموظف المسلّم">{(id) => <Select id={id} value={val('outgoing_employee_id', me.employee?.id || '')} onChange={(e) => set('outgoing_employee_id', e.target.value)} options={emps.options} placeholder="اختر" />}</Field>
