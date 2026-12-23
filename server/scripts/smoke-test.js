@@ -65,4 +65,38 @@ const sk = await adm.call('GET', '/api/r/skills?pageSize=1'); console.log('  app
 ok('integration test honest', await adm.call('POST', '/api/integrations/sap_pm/test'));
 const st = await adm.call('GET', '/api/r/integration_configs?pageSize=10'); console.log('  sap status:', st.j.rows.find((x) => x.kind === 'sap_pm').status);
 const a2 = await adm.call('GET', '/api/r/audit_logs?pageSize=3&f.action=coverage_override'); console.log('  override audit rows:', a2.j.total);
+// yearly roster import: preview compares with the calendar, apply places employees and is safe to repeat
+const check = (label, cond) => { if (!cond) failures++; console.log((cond ? 'PASS ' : 'FAIL ') + label); };
+const day = (i) => new Date(Date.parse('2027-01-01') + i * 86400000).getUTCDay();
+const line = (f) => Array.from({ length: 365 }, (_, i) => f(i)).join('');
+const run = Date.now();
+const roster = [
+  { name: `Roster Rotating ${run}`, group: 'B', codes: line((i) => 'MMNNOOOO'[i % 8]) },
+  { name: `Roster Fixed ${run}`, group: 'Fixed 12h', codes: line((i) => (day(i) === 5 ? 'O' : 'N')) },
+  { name: `Roster General ${run}`, group: 'General', codes: line((i) => (day(i) >= 5 ? 'O' : 'M')) },
+];
+const pv = await adm.call('POST', '/api/import/roster/preview', { from: '2027-01-01', rows: roster });
+ok('roster preview', pv);
+check('roster groups resolved as B, FN, GN', pv.j.rows?.map((r) => r.group?.code).join() === 'B,FN,GN');
+check('roster matches the calendar on every day', pv.j.rows?.every((r) => r.deviation_count === 0 && r.days === 365));
+const odd = await adm.call('POST', '/api/import/roster/preview', { from: '2027-01-01', rows: [{ ...roster[0], codes: 'O' + roster[0].codes.slice(1) }] });
+check('roster preview reports a changed day', odd.j.rows?.[0].deviation_count === 1 && odd.j.rows[0].deviations[0].day === '2027-01-01');
+const shifted = await adm.call('POST', '/api/import/roster/preview', { from: '2027-01-01', rows: [{ ...roster[0], group: 'A' }] });
+check('roster preview suggests the cycle start that fits', shifted.j.rows?.[0].suggested_start === '2027-01-01');
+const create = roster.map((r, i) => ({ ...r, action: 'create', employee_number: `RT-${run}-${i}` }));
+ok('roster duplicate number rejected (409)', await adm.call('POST', '/api/import/roster/apply', { from: '2027-01-01', rows: create.map((r) => ({ ...r, employee_number: `RT-${run}` })) }), [409]);
+const none = await adm.call('GET', `/api/r/employees?search=RT-${run}`); check('rejected roster import saves nothing', none.j.total === 0);
+const ap1 = await adm.call('POST', '/api/import/roster/apply', { from: '2027-01-01', rows: create }); ok('roster import', ap1);
+check('roster import created 3 employees', ap1.j.created === 3);
+const pv2 = await adm.call('POST', '/api/import/roster/preview', { from: '2027-01-01', rows: roster });
+const link = roster.map((r, i) => ({ ...r, action: 'link', employee_id: pv2.j.rows[i].match?.id }));
+const ap2 = await adm.call('POST', '/api/import/roster/apply', { from: '2027-01-01', rows: link });
+check('repeating the roster import changes nothing', ap2.j.unchanged === 3);
+const sch = await adm.call('POST', '/api/rpc/employee_schedule', { employee_id: link[1].employee_id, from: '2027-01-01', to: '2027-01-31' });
+check('fixed night schedule follows the file', sch.j.map?.((r) => (r.shift_kind === 'D' ? 'M' : r.shift_kind)).join('') === roster[1].codes.slice(0, 31));
+const mv = await adm.call('POST', '/api/import/roster/apply', { from: '2027-01-01', rows: [{ ...link[0], group: 'C' }] });
+check('a different group becomes a dated transfer', mv.j.transferred === 1);
+const sch2 = await adm.call('POST', '/api/rpc/employee_schedule', { employee_id: link[0].employee_id, from: '2026-12-31', to: '2027-01-01' });
+check('transfer starts with the roster', Date.now() >= Date.parse('2026-12-31') || sch2.j.map?.((r) => r.group_code).join() === 'B,C');
+ok('employee cannot import a roster (403)', await emp.call('POST', '/api/import/roster/preview', { from: '2027-01-01', rows: roster }), [403]);
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed'); process.exit(failures ? 1 : 0);

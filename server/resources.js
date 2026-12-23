@@ -132,7 +132,7 @@ export const resources = {
   system_settings: { table: 'system_settings', key: 'key', write: ['key', 'value'], sort: ['key'], defaultSort: 'key' },
   // ---- 12h rotation (groups A/B/C/D), swaps, coverage, transfers, overtime, leave balances
   shift_groups: {
-    table: 'shift_groups', view: 'v_shift_groups', write: ['code', 'name', 'color', 'cycle_start_date', 'notes'],
+    table: 'shift_groups', view: 'v_shift_groups', write: ['code', 'name', 'color', 'cycle_start_date', 'pattern', 'notes'],
     search: ['code', 'name'], sort: ['code', 'name'], defaultSort: 'code', archivable: true,
   },
   shift_swaps: {
