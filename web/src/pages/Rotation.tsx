@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, Moon, Plus, Repeat, Sun, X, Ban } from 'lucide-react';
+import { Check, Moon, Plus, Repeat, Sun, Upload, X, Ban } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { api } from '@/lib/api';
 import { useAction, useEmployeesDir, useList, useOptions, useRpc, useSites } from '@/lib/hooks';
@@ -9,6 +9,7 @@ import { addDays, fmtDate, fmtDateTime, fmtWeekday, todayISO } from '@/lib/forma
 import { DataTable, type Column, type FilterDef } from '@/components/DataTable';
 import { FormModal, type FieldDef } from '@/components/EntityForm';
 import { CrudTable } from '@/components/CrudTable';
+import { RosterImport } from '@/components/RosterImport';
 import { Alert, Badge, Button, Card, cx, EmptyState, Field, IconButton, Input, Modal, PageHeader, Spinner, Tabs, Textarea } from '@/components/ui';
 
 type Tab = 'schedule' | 'mine' | 'swaps' | 'coverage' | 'overtime' | 'transfers' | 'groups';
@@ -43,6 +44,7 @@ export default function Rotation() {
   const auth = useAuth();
   const [sp, setSp] = useSearchParams();
   const emp = auth.me?.employee;
+  const [importOpen, setImportOpen] = useState(false);
   const tabs: { value: Tab; label: string }[] = [
     { value: 'schedule', label: 'جدول المجموعات' },
     ...(emp ? [{ value: 'mine' as Tab, label: 'جدولي' }] : []),
@@ -56,7 +58,10 @@ export default function Rotation() {
   return (
     <div>
       <PageHeader title="المناوبات والطلبات" icon={<Repeat className="h-6 w-6" />}
-        description="دورة 12 ساعة لأربع مجموعات: يومان نهاري ثم يومان ليلي ثم أربعة أيام راحة. مع تبديل الورديات والتغطية والنقل والعمل الإضافي، وكل طلب يحتاج اعتمادًا." />
+        description="دورة 12 ساعة لأربع مجموعات: يومان نهاري ثم يومان ليلي ثم أربعة أيام راحة، ومعها الدوام الثابت والدوام العام. مع تبديل الورديات والتغطية والنقل والعمل الإضافي، وكل طلب يحتاج اعتمادًا."
+        actions={auth.can('employees.manage') && auth.can('shifts.manage')
+          ? <Button variant="secondary" icon={<Upload className="h-4 w-4" />} onClick={() => setImportOpen(true)}>استيراد جدول سنوي</Button> : undefined} />
+      {importOpen && <RosterImport open onClose={() => setImportOpen(false)} />}
       <Tabs<Tab> value={tab} onChange={setTab} tabs={tabs} />
       {tab === 'schedule' && <ScheduleTab />}
       {tab === 'mine' && emp && <MySchedule employeeId={emp.id} />}
@@ -160,7 +165,7 @@ function DutyRoster({ date }: { date: string }) {
         {list.length === 0 ? <EmptyState title="لا يوجد موظفون في هذه الوردية" description="اربط الموظفين بالمجموعات من ملفاتهم." /> : (
           <ul className="divide-y divide-border">{list.map((r) => (
             <li key={r.employee_id + r.state} className="flex flex-wrap items-center gap-2 px-4 py-2 text-sm">
-              <span className="font-medium">{r.full_name}</span><span className="text-xs text-muted">{r.employee_number} · {r.site_name || '—'}</span>
+              <span className="font-medium">{r.full_name}</span><Badge>{r.group_code}</Badge><span className="text-xs text-muted">{r.employee_number} · {r.site_name || '—'}</span>
               <span className="flex-1 text-xs text-muted">{r.note}</span>
               <Badge tone={stateLabel[r.state]?.tone}>{stateLabel[r.state]?.t ?? r.state}</Badge>
             </li>))}</ul>
@@ -263,6 +268,8 @@ function RequestList({ kind, resource, columns, filters, canCreate, createLabel,
 }
 
 const useGroups = () => useOptions('shift_groups', { label: (r) => r.name, sort: 'code' });
+/** Only A/B/C/D-style groups can swap shifts; fixed and general duty have their own weekly pattern. */
+const useRotatingGroups = () => { const g = useGroups(); return { ...g, options: g.options.filter((_, i) => !g.rows[i].pattern) }; };
 
 /** Preview of the groups' shifts on the chosen dates (inside the swap form). */
 function SwapPreview({ v }: { v: Record<string, any> }) {
@@ -287,7 +294,7 @@ function SwapPreview({ v }: { v: Record<string, any> }) {
 
 function SwapsTab() {
   const auth = useAuth();
-  const groups = useGroups();
+  const groups = useRotatingGroups();
   return (
     <RequestList kind="swap" resource="shift_swaps" title="تبديل ورديات" createLabel="طلب تبديل" canCreate={!auth.isReportOnly}
       intro={<Alert tone="info">التبديل يكون باتفاق المجموعتين، وغالبًا يومين (ليلتين أو نهارين). «أيام المجموعة الأولى» تعمل فيها المجموعة الثانية بدلًا عنها، و«أيام الرد» تعمل فيها المجموعة الأولى بدل الثانية.</Alert>}
@@ -426,6 +433,12 @@ function TransfersTab() {
   );
 }
 
+const PATTERNS = [
+  { value: 'DDDDDDO', label: 'ثابت نهاري: 6 أيام ثم يوم راحة' },
+  { value: 'NNNNNNO', label: 'ثابت ليلي: 6 أيام ثم يوم راحة' },
+  { value: 'DDDDDOO', label: 'دوام عام: 5 أيام ثم يومان راحة' },
+];
+
 function GroupsTab() {
   const auth = useAuth();
   const canWrite = auth.can('settings.manage') || (auth.can('shifts.manage') && auth.hasRole('system_admin', 'operations_manager'));
@@ -447,6 +460,7 @@ function GroupsTab() {
         columns={[
           { key: 'name', header: 'المجموعة', sortKey: 'code', mobile: 'title', render: (r: any) => <span className="inline-flex items-center gap-2 font-medium"><span className="h-3 w-3 rounded-full" style={{ background: r.color }} aria-hidden />{r.name} <span className="text-xs text-muted">({r.code})</span></span> },
           { key: 'cycle_start_date', header: 'بداية الدورة', render: (r: any) => fmtDate(r.cycle_start_date) },
+          { key: 'pattern', header: 'النمط', render: (r: any) => (r.pattern ? PATTERNS.find((p) => p.value === r.pattern)?.label ?? <span className="ltr">{r.pattern}</span> : 'الدورة العامة') },
           { key: 'today', header: 'اليوم', render: (r: any) => <ShiftLetter k={r.today} /> },
           { key: 'members_count', header: 'الموظفون', render: (r: any) => <span className="num">{r.members_count}</span> },
           { key: 'notes', header: 'ملاحظات' },
@@ -455,7 +469,8 @@ function GroupsTab() {
           { name: 'code', label: 'الرمز', required: true, hint: 'مثل A' },
           { name: 'name', label: 'الاسم', required: true },
           { name: 'color', label: 'اللون', type: 'color' },
-          { name: 'cycle_start_date', label: 'بداية الدورة (أول يوم نهاري)', type: 'date', required: true },
+          { name: 'cycle_start_date', label: 'بداية الدورة (أول يوم دوام في النمط)', type: 'date', required: true },
+          { name: 'pattern', label: 'نمط الدوام', type: 'select', options: PATTERNS, placeholder: 'الدورة العامة (يومان نهاري، يومان ليلي، أربعة راحة)' },
           { name: 'notes', label: 'ملاحظات', type: 'textarea' },
         ]}
         newDefaults={{ color: '#0e7490', cycle_start_date: todayISO() }} />

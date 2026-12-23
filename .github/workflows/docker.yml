@@ -64,7 +64,7 @@ jobs:
 
       - name: Rotation anchor (2026-11-30 → B day, D night)
         run: |
-          got=$(psql "$DATABASE_URL" -Atc "select string_agg(code || '=' || app.group_base(id, date '2026-11-30'), ',' order by code) from shift_groups")
+          got=$(psql "$DATABASE_URL" -Atc "select string_agg(code || '=' || app.group_base(id, date '2026-11-30'), ',' order by code) from shift_groups where pattern is null")
           echo "$got"
           test "$got" = "A=O,B=D,C=O,D=N"
 

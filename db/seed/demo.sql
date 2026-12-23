@@ -218,8 +218,8 @@ declare
 begin
   if not exists (select 1 from employees where is_demo) then return; end if;
   select array_agg(id order by employee_number) into e from employees where is_demo;
-  today_d := (select id from shift_groups where app.group_shift(id, current_date) = 'D' limit 1);
-  today_n := (select id from shift_groups where app.group_shift(id, current_date) = 'N' limit 1);
+  today_d := (select id from shift_groups where pattern is null and app.group_shift(id, current_date) = 'D' limit 1);
+  today_n := (select id from shift_groups where pattern is null and app.group_shift(id, current_date) = 'N' limit 1);
 
   -- approved swap A <-> B (A's next 2 working days that B is off, and B's following 2 days that A is off)
   d := current_date + 1;

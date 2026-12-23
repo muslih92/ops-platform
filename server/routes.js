@@ -6,6 +6,7 @@ import multer from 'multer';
 import { pool, withUser, asOwner } from './db.js';
 import { HttpError } from './errors.js';
 import { hashPassword, validatePassword } from './auth.js';
+import { previewRoster, applyRoster } from './roster.js';
 
 export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || './uploads');
 fs.mkdirSync(path.join(UPLOAD_DIR, 'files'), { recursive: true });
@@ -208,6 +209,17 @@ api.post('/import/employees', async (req, res, next) => {
       return { inserted, updated, errors };
     }, { reason: 'استيراد موظفين من ملف' });
     res.json(result);
+  } catch (e) { next(e); }
+});
+
+// ---------------------------------------------------------------------
+// Yearly roster import: preview compares the file with the calendar, apply places the employees
+// ---------------------------------------------------------------------
+api.post('/import/roster/:step(preview|apply)', async (req, res, next) => {
+  try {
+    await requirePerm(req.user.id, 'employees.manage');
+    const run = req.params.step === 'apply' ? applyRoster : previewRoster;
+    res.json(await withUser(req.user.id, (c) => run(c, req.body), { reason: 'استيراد جدول الورديات' }));
   } catch (e) { next(e); }
 });
 
